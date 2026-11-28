@@ -1,6 +1,6 @@
 /* DAWNLAND 서비스 워커 — 오프라인 실행용 캐시.
    게임 파일을 바꿨다면 VERSION 숫자를 올려야 설치된 앱이 새 버전을 받습니다. */
-const VERSION = 'dawnland-v15';
+const VERSION = 'dawnland-v16';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'bg/lounge.webp', 'bg/z1.webp', 'bg/z2.webp', 'bg/z3.webp', 'bg/z4.webp', 'bg/z5.webp', 'bg/z6.webp', 'pt/knight.webp', 'pt/mage.webp', 'pt/elf.webp', 'pt/knight_face.webp', 'pt/mage_face.webp', 'pt/elf_face.webp', 'pt/knight_body.webp', 'pt/knight_atk_body.webp', 'pt/mage_body.webp', 'pt/mage_atk_body.webp', 'pt/elf_body.webp', 'pt/elf_atk_body.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

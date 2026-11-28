@@ -324,6 +324,7 @@ span.cur .gem{width:12px;height:12px;transform:rotate(45deg);background:linear-g
 .jobc .acts{display:flex;justify-content:flex-end;align-items:center;margin-top:auto}
 .awk{margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(255,210,122,.12),rgba(255,79,154,.06));border:1px solid rgba(255,210,122,.35)}.awk p{margin:4px 0 0;font-size:13px}.awk.on{border-color:#ffd27a}
 .prow.pet{align-items:flex-start}.prow.pet canvas{width:64px;height:64px;flex:none}.prow.pet.lock{opacity:.6}.prow.pet.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+.fusebox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:rgba(255,111,192,.05)}.fuseh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.fuseh small{color:var(--mut)}.fuserow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fslot{width:78px;height:86px;border:1px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(0,0,0,.2);color:var(--mut);font:inherit;padding:2px}.fslot span{font-size:22px}.fslot small{font-size:10.5px;text-align:center;line-height:1.2;max-width:74px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.fslot.on{border-style:solid;border-color:#ff6fc0;cursor:pointer}.fusego{flex:1;min-width:200px;display:flex;flex-direction:column;gap:6px}.fuserate{font-size:13px}.pgh{grid-column:1/-1;font-weight:700;margin:10px 2px 4px;font-size:13.5px}.pgh small{color:var(--mut);font-weight:400}.pcnt{display:inline-block;background:#ff6fc0;color:#1a0f18;border-radius:8px;padding:0 6px;font-size:11.5px;font-weight:800}
 .petres{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:rgba(255,79,154,.12);border:1px solid rgba(255,79,154,.35);font-weight:700}
 .qs.p0{right:10px;bottom:192px}
 #fps{position:absolute;left:50%;top:4px;transform:translateX(-50%);font:600 11px/1 'IBM Plex Sans KR',sans-serif;color:#9fe8b0;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:999px;pointer-events:none;z-index:40}
@@ -511,7 +512,7 @@ function mmss(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s
 /* =====================================================================
    1. DATA — grades / slots / classes   (classes.js)
    ===================================================================== */
-const GRADES={common:{n:'일반',c:'#c9ccd3',o:0},uncommon:{n:'고급',c:'#62d36f',o:1},rare:{n:'희귀',c:'#4ea8ff',o:2},hero:{n:'영웅',c:'#c77dff',o:3},legend:{n:'전설',c:'#ffa63d',o:4}};
+const GRADES={common:{n:'일반',c:'#c9ccd3',o:0},uncommon:{n:'고급',c:'#62d36f',o:1},rare:{n:'희귀',c:'#4ea8ff',o:2},hero:{n:'영웅',c:'#c77dff',o:3},legend:{n:'전설',c:'#ffa63d',o:4},myth:{n:'신화',c:'#ff4a6a',o:5}};
 const SLOTS={weapon:'무기',gear:'전용 장비',helm:'헤드기어',armor:'보호복',cloak:'외투',ring:'반지',necklace:'목걸이'};
 const SLOT_ORDER=['weapon','gear','helm','armor','cloak','ring','necklace'];
 const STAT_NAMES={block:'방어 확률 %',aoe:'광역 피해 %',cdr:'재사용 대기시간 감소 %',heal:'치유력 %',drone:'드론 피해 %',atk:'공격력',def:'방어력',maxHp:'최대 HP',maxMp:'최대 MP',hit:'명중',eva:'회피',crit:'치명타 %',dropPct:'드롭률 %',adenaPct:'팬하트 획득 %',pen:'방어 관통',speedPct:'이동 속도 %',bossDmg:'보스 피해 %'};
@@ -664,7 +665,7 @@ const ITEMS={};
  ['mat_circuit','고급 회로','rare','material',0,80,'희귀 이상 장비에서 회수한 회로. 상급 제작의 핵심 재료.'],
  ['mat_core','스타 코어 조각','hero','material',0,300,'영웅 장비와 보스에게서 얻는 코어 조각. 각성 코어와 영웅 장신구 재료.'],
  ['mat_rift','블랙 스타 정수','legend','material',0,900,'렉카 스튜디오에서만 나오는 정수. 이클립스 장비 제작에 쓴다.'],
- ['pet_capsule','펫 캡슐','rare','pet',0,100,'펫 메뉴에서 열면 무작위 펫 하나가 나온다. 이미 있는 펫이면 펫 간식 5개로 바뀐다.'],
+ ['pet_capsule','펫 캡슐','rare','pet',0,100,'펫 메뉴에서 열면 무작위 펫 하나가 나온다. 같은 펫이 또 나오면 겹쳐서 쌓이고, 같은 등급 3마리를 합성하면 윗등급 펫을 노릴 수 있다.'],
  ['pet_snack','펫 간식','uncommon','pet',0,15,'펫에게 먹이면 펫 경험치가 오른다.'],
  ['awaken_core','각성 코어','legend','special',0,0,'Lv.40 이상, 전직한 아이돌가 각성할 때 쓰는 코어.'],
 ].forEach(([id,name,grade,kind,price,sell,desc])=>{ITEMS[id]={id,name,grade,kind,price,sell,desc,type:'stack'}});
@@ -931,7 +932,7 @@ function accountBonus(){
  for(const id in BESTIARY.rw){const n=G.acc.bclaim[id]||0;for(let i=0;i<n;i++)addBonus(b,BESTIARY.rw[id][i])}
  const nc=(G.acc.costumes||[]).length;if(nc)addBonus(b,{maxHp:COSTUME_BONUS.maxHp*nc,atk:COSTUME_BONUS.atk*nc});
  if(G.ch&&G.ch.title&&TITLES[G.ch.title])addBonus(b,TITLES[G.ch.title].b);
- const np=Object.keys(G.acc.pets||{}).length;if(np)addBonus(b,{maxHp:PET_OWN_BONUS.maxHp*np});
+ let ph=0;for(const id in (G.acc.pets||{}))if(PETS[id])ph+=PET_OWN_HP[GRADES[PETS[id].g].o];if(ph)addBonus(b,{maxHp:ph});
  return b;
 }
 function refreshBonus(){G.bonus=accountBonus();if(G.ch)G.st=calcStats()}
@@ -1648,7 +1649,7 @@ function update(dt){
     const near=G.loots.find(l=>dist(l,p)<240);
     const chasing=G.monsters.some(m=>!m.dead&&m.state==='chase'&&dist(m,p)<160);
     if(near&&!chasing){stepToward(p,near.x,near.y,st.speed,dt,0)}
-    else{const bb=G.monsters.find(m=>m.boss&&!m.dead&&G.ch.lv>=m.lv-10);let best=null,bs=1e9;for(const m of G.monsters){if(m.dead)continue;let sc=dist(m,p);if(m.state==='chase')sc-=400;if(sc<bs){bs=sc;best=m}}G.target=t=(bb&&!chasing)?bb:best}
+    else{const goBoss=!!set.autoBoss,bb=goBoss&&G.monsters.find(m=>m.boss&&!m.dead&&G.ch.lv>=m.lv-10);let best=null,bs=1e9;for(const m of G.monsters){if(m.dead)continue;if(m.boss&&!goBoss&&!(m.state==='chase'&&dist(m,p)<130))continue;let sc=dist(m,p);if(m.state==='chase')sc-=400;if(sc<bs){bs=sc;best=m}}G.target=t=(bb&&!chasing)?bb:best}
    }
    if(t){const d=dist(t,p),rng=CLASSES[G.ch.cls].range+(t.boss?16:0);
     if(d>rng)stepToward(p,t.x,t.y,st.speed,dt,rng-6);
@@ -2938,26 +2939,74 @@ function renderEnch(el){
    ===================================================================== */
 // ---------- 펫 ----------
 const PETS={
- stick:{n:'응원봉 요정',g:'common',w:40,b:{atk:3,maxHp:30},type:'stick',c:'#ff6fc0',d:'응원봉에 깃든 작은 요정. 떨어진 아이템을 대신 주워 온다.'},
- cat:{n:'사이버 고양이',g:'uncommon',w:25,b:{eva:3,dropPct:3},type:'cat',c:'#b9c8ff',d:'홀로그램 꼬리를 가진 고양이. 반짝이는 것을 잘 찾는다.'},
- mgr:{n:'매니저 로봇',g:'rare',w:14,b:{adenaPct:8,maxHp:80},type:'bot',c:'#e8eef4',d:'스케줄과 정산을 챙기는 매니저 로봇. 팬하트를 더 벌어 준다.'},
- fox:{n:'홀로 여우',g:'rare',w:12,b:{crit:2,atk:6},atk:true,type:'fox',c:'#7fe8ff',d:'빛으로 된 여우. 주인 곁의 적에게 광탄을 쏜다.'},
- owl:{n:'스캔 부엉이',g:'hero',w:7,b:{hit:6,dropPct:6},type:'owl',c:'#ffd27a',d:'적의 약점을 스캔하는 정찰 부엉이.'},
- dragon:{n:'미니 네온 드래곤',g:'legend',w:2,b:{atk:12,crit:3,maxHp:120},atk:true,type:'dragon',c:'#ff5a8a',d:'네온사인에서 태어난 꼬마 용. 화염 브레스를 쏜다.'},
+ // 일반
+ stick:{n:'응원봉 요정',g:'common',b:{atk:3,maxHp:30},type:'stick',c:'#ff6fc0',d:'응원봉에 깃든 작은 요정.'},
+ jelly_m:{n:'민트 젤리',g:'common',b:{maxHp:55},type:'slime',c:'#7cf0c8',d:'말랑한 민트 젤리. 몸으로 대신 맞아 준다.'},
+ bunny_w:{n:'솜뭉치 토끼',g:'common',b:{eva:2,maxHp:20},type:'bunny',c:'#f4f0ea',d:'겁이 많아서 잘 피한다.'},
+ cat_g:{n:'골목 고양이',g:'common',b:{dropPct:2,eva:1},type:'cat',c:'#b8aea4',d:'홍대 골목을 지키는 고양이.'},
+ bear_b:{n:'곰젤리',g:'common',b:{def:2,maxHp:25},type:'bear',c:'#c8854a',d:'단단한 곰 모양 젤리.'},
+ // 고급
+ cat:{n:'사이버 고양이',g:'uncommon',b:{eva:3,dropPct:3},type:'cat',c:'#b9c8ff',d:'홀로그램 꼬리를 가진 고양이.'},
+ bunny_p:{n:'핑크 래빗',g:'uncommon',b:{atk:5,eva:2},type:'bunny',c:'#ff9ccf',d:'무대 위를 깡총깡총.'},
+ jelly_s:{n:'소다 슬라임',g:'uncommon',b:{maxHp:80,def:3},type:'slime',c:'#6fb8ff',d:'톡 쏘는 소다 맛 슬라임.'},
+ star_y:{n:'반짝 별사탕',g:'uncommon',b:{crit:1,adenaPct:3},type:'star',c:'#ffe06a',d:'팬들이 던진 별사탕이 살아났다.'},
+ ghost_w:{n:'무대 유령',g:'uncommon',b:{eva:4,maxMp:30},type:'ghost',c:'#d8ccff',d:'백스테이지에 사는 수줍은 유령.'},
+ // 희귀
+ mgr:{n:'매니저 로봇',g:'rare',b:{adenaPct:8,maxHp:80},type:'bot',c:'#e8eef4',d:'스케줄과 정산을 챙긴다. 팬하트를 더 벌어 준다.'},
+ fox:{n:'홀로 여우',g:'rare',b:{crit:2,atk:6},atk:true,type:'fox',c:'#7fe8ff',d:'빛으로 된 여우. 적에게 광탄을 쏜다.'},
+ bear_p:{n:'팬클럽 곰',g:'rare',b:{maxHp:130,def:5},type:'bear',c:'#ff8fbf',d:'팬클럽 회장 곰. 든든하다.'},
+ star_p:{n:'프리즘 스타',g:'rare',b:{crit:2,hit:5},type:'star',c:'#c6a0ff',d:'조명을 받으면 무지개빛으로 빛난다.'},
+ jelly_k:{n:'킹 슬라임',g:'rare',b:{maxHp:150,adenaPct:4},type:'slime',c:'#ffd27a',d:'왕관을 쓴 슬라임.'},
+ // 영웅
+ owl:{n:'스캔 부엉이',g:'hero',b:{hit:6,dropPct:6},type:'owl',c:'#ffd27a',d:'적의 약점을 스캔하는 정찰 부엉이.'},
+ fox_v:{n:'바이올렛 구미호',g:'hero',b:{atk:10,crit:2},atk:true,type:'fox',c:'#b77dff',d:'보랏빛 꼬리 아홉 개. 여우불을 쏜다.'},
+ bunny_m:{n:'달토끼',g:'hero',b:{eva:6,maxHp:100,dropPct:4},type:'bunny',c:'#bfe0ff',d:'달빛 무대에서 내려온 토끼.'},
+ ghost_c:{n:'커튼콜 팬텀',g:'hero',b:{atk:8,maxMp:60},atk:true,type:'ghost',c:'#ff6f8a',d:'앙코르를 외치며 적을 공격한다.'},
+ bot_g:{n:'골드 매니저 로봇',g:'hero',b:{adenaPct:12,dropPct:5},type:'bot',c:'#ffd27a',d:'대형 기획사 출신 매니저 로봇.'},
+ // 전설
+ dragon:{n:'미니 네온 드래곤',g:'legend',b:{atk:12,crit:3,maxHp:120},atk:true,type:'dragon',c:'#ff5a8a',d:'네온사인에서 태어난 꼬마 용. 화염 브레스.'},
+ cat_k:{n:'무대의 왕 고양이',g:'legend',b:{crit:4,dropPct:8,eva:5},type:'cat',c:'#ffc23a',d:'모든 무대의 주인. 반짝이는 것을 놓치지 않는다.'},
+ bear_k:{n:'아이돌 곰인형',g:'legend',b:{maxHp:250,def:10,atk:8},type:'bear',c:'#fff4f8',d:'1집 굿즈였던 곰인형이 살아났다.'},
+ star_g:{n:'은하수 별',g:'legend',b:{atk:14,crit:3},atk:true,type:'star',c:'#7ff0ff',d:'은하수에서 떨어진 별. 별빛을 쏜다.'},
+ // 신화 (합성으로만)
+ dragon_s:{n:'은하 드래곤',g:'myth',b:{atk:20,crit:5,maxHp:220},atk:true,type:'dragon',c:'#5ad8ff',d:'합성으로만 만날 수 있는 우주의 용.'},
+ fox_g:{n:'황금 구미호',g:'myth',b:{atk:18,crit:6,dropPct:10},atk:true,type:'fox',c:'#ffd04a',d:'합성으로만 만날 수 있는 황금빛 구미호.'},
+ owl_f:{n:'불사조 부엉이',g:'myth',b:{atk:12,hit:12,maxHp:220,adenaPct:10},atk:true,type:'owl',c:'#ff7a3a',d:'합성으로만 만날 수 있는 불꽃 부엉이.'},
 };
-const PET_OWN_BONUS={maxHp:20},PET_MAX=10;
+const PG=['common','uncommon','rare','hero','legend','myth'];
+const PET_CAP_W=[52,30,13.3,4,.7,0];           // 캡슐 등급 확률 %
+const PET_FUSE=[.80,.60,.35,.15,.05];           // 3마리 합성 성공률 (일반→고급 … 전설→신화)
+const PET_OWN_HP=[10,15,20,30,45,70];           // 보유한 펫 종류마다 최대 HP
+const PET_AM=[0,0,.3,.4,.5,.65];                // 공격 펫 피해 배율
+const PET_OWN_BONUS={maxHp:10},PET_MAX=10;
 const petNeed=lv=>lv*2;
 const petMul=lv=>1+.2*(lv-1);
+const petO=id=>PETS[id]?GRADES[PETS[id].g].o:0;
+function petN(id){const o=G.acc.pets[id];return o?(o.n||1):0}
+function petSpare(id){return Math.max(0,petN(id)-1)-(G.fuse||[]).filter(x=>x===id).length}
+function petsOfGrade(g){return Object.keys(PETS).filter(k=>PETS[k].g===g)}
 function petStats(id){const P=PETS[id],o=G.acc.pets&&G.acc.pets[id];if(!P||!o)return{};const k=petMul(o.lv),s={};for(const x in P.b)s[x]=Math.round(P.b[x]*k*10)/10;return s}
-function openCapsule(){if(!takeStack('pet_capsule',1))return null;let tot=0;for(const k in PETS)tot+=PETS[k].w;let r=Math.random()*tot,id='stick';for(const k in PETS){if((r-=PETS[k].w)<=0){id=k;break}}
- const P=PETS[id],a=G.acc;if(a.pets[id]){addStack('pet_snack',5);log('loot',`펫 캡슐: ${P.n} (중복) → 펫 간식 ×5`);return{id,dup:true}}
- a.pets[id]={lv:1,exp:0};track('petget');log('level',`펫 캡슐: ${P.n} 획득!`);toast('새 펫',P.n);
- if(GRADES[P.g].o>=3)feed('world',`[펫] ${G.ch.name}님이 펫 캡슐에서 '${P.n}'을(를) 얻었습니다!`);
- if(!G.ch.pet)G.ch.pet=id;refreshBonus();return{id,dup:false}}
+function petGain(id,src){const P=PETS[id],a=G.acc;let isNew=false;
+ if(a.pets[id])a.pets[id].n=(a.pets[id].n||1)+1;else{a.pets[id]={lv:1,exp:0,n:1};isNew=true;track('petget');toast('새 펫',P.n)}
+ if(petO(id)>=3)feed('world',`[펫] ${G.ch.name}님이 ${src}에서 ${GRADES[P.g].n} 펫 '${P.n}'을(를) 얻었습니다!`);
+ if(!G.ch.pet)G.ch.pet=id;return isNew}
+function rollPetGrade(){let r=Math.random()*100;for(let i=0;i<PG.length;i++){if((r-=PET_CAP_W[i])<=0)return PG[i]}return'common'}
+function openCapsule(){if(!takeStack('pet_capsule',1))return null;const g=rollPetGrade(),id=pick(petsOfGrade(g)),isNew=petGain(id,'펫 캡슐');
+ log('loot',`펫 캡슐: ${PETS[id].n} (${GRADES[g].n})${isNew?' 새로 획득!':` ×${petN(id)}`}`);refreshBonus();return{id,dup:!isNew}}
+function doFuse(){const F=G.fuse||[];if(F.length!==3)return null;const g=PETS[F[0]].g,o=petO(F[0]);if(o>=5||F.some(x=>PETS[x].g!==g))return null;
+ const cnt={};for(const x of F)cnt[x]=(cnt[x]||0)+1;for(const x in cnt)if(petN(x)-cnt[x]<1)return null;
+ for(const x of F)G.acc.pets[x].n=petN(x)-1;G.fuse=[];
+ if(Math.random()<PET_FUSE[o]){const ng=PG[o+1],id=pick(petsOfGrade(ng)),isNew=petGain(id,'펫 합성');track('petfuse');
+  log('level',`펫 합성 성공! ${GRADES[ng].n} '${PETS[id].n}'${isNew?' 새로 획득!':''}`);refreshBonus();return{ok:true,id,isNew}}
+ const back=pick(F);G.acc.pets[back].n=petN(back)+1;const sn=(o+1)*2;addStack('pet_snack',sn);
+ log('sys',`펫 합성 실패… '${PETS[back].n}' 1마리가 돌아오고 펫 간식 ×${sn}을 받았습니다.`);refreshBonus();return{ok:false,id:back,sn}}
+function autoFuseFill(){G.fuse=[];for(let o=0;o<5;o++){const ids=petsOfGrade(PG[o]);let tot=0;for(const id of ids)tot+=Math.max(0,petN(id)-1);if(tot<3)continue;
+  for(const id of ids)while(G.fuse.length<3&&petSpare(id)>0)G.fuse.push(id);return true}return false}
 function feedPet(id,n){const o=G.acc.pets[id];if(!o)return 0;let used=0;
  while(used<n&&o.lv<PET_MAX&&invCount('pet_snack')>0){takeStack('pet_snack',1);used++;o.exp++;if(o.exp>=petNeed(o.lv)){o.exp=0;o.lv++;log('level',`${PETS[id].n} Lv.${o.lv} 달성!`);if(o.lv===PET_MAX)feed('world',`[펫] ${G.ch.name}님의 '${PETS[id].n}'이(가) 최대 레벨에 도달했습니다!`)}}
  refreshBonus();return used}
-function drawPet(c,id,t,f){const P=PETS[id];if(!P)return;const col=P.c,b=Math.sin(t*3)*3;c.save();c.scale(f||1,1);c.translate(0,b);
+function drawPet(c,id,t,f){const P=PETS[id];if(!P)return;const col=P.c,b=Math.sin(t*3)*3,go=petO(id);c.save();c.scale(f||1,1);c.translate(0,b);c.scale(1+go*.06,1+go*.06);
+ if(go>=4){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<(go>=5?6:4);i++){const a=t*1.6+i*TAU/(go>=5?6:4),r=17+Math.sin(t*3+i)*2;c.fillStyle=go>=5?'rgba(255,90,120,.85)':'rgba(255,200,90,.85)';c.beginPath();c.arc(Math.cos(a)*r,Math.sin(a)*r*.6-2,1.6,0,TAU);c.fill()}c.restore()}
  c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(0,0,1,0,0,20);g.addColorStop(0,rgba(col,.45));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.beginPath();c.arc(0,0,20,0,TAU);c.fill();c.restore();
  switch(P.type){
   case'stick':c.fillStyle='#2a2430';rr(c,-2,2,4,14,2);c.fill();c.fillStyle=col;c.beginPath();c.ellipse(0,-4,8,9,0,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.arc(-3,-7,2.5,0,TAU);c.fill();c.fillStyle='#1a1420';c.fillRect(-4,-4,2,2.4);c.fillRect(2,-4,2,2.4);
@@ -2968,9 +3017,21 @@ function drawPet(c,id,t,f){const P=PETS[id];if(!P)return;const col=P.c,b=Math.si
    c.strokeStyle='#c8ccd4';c.lineWidth=1.2;c.beginPath();c.moveTo(0,-10);c.lineTo(0,-15);c.stroke();c.fillStyle='#ff4fa3';c.beginPath();c.arc(0,-16,1.8,0,TAU);c.fill();break;
   case'fox':c.fillStyle=col;c.globalAlpha=.9;c.beginPath();c.ellipse(-1,2,10,6,0,0,TAU);c.fill();c.beginPath();c.moveTo(4,-8);c.lineTo(15,-2);c.lineTo(4,3);c.closePath();c.fill();c.beginPath();c.moveTo(5,-7);c.lineTo(7,-14);c.lineTo(10,-5);c.fill();
    c.beginPath();c.moveTo(-10,0);c.quadraticCurveTo(-22,-6+Math.sin(t*5)*3,-16,-14);c.quadraticCurveTo(-14,-4,-9,-2);c.fill();c.globalAlpha=1;c.fillStyle='#ffffff';c.fillRect(8,-4,2,2);break;
-  case'owl':c.fillStyle='#8a6a3a';c.beginPath();c.ellipse(0,0,9,11,0,0,TAU);c.fill();c.fillStyle='#e8d4a8';c.beginPath();c.ellipse(0,3,6,7,0,0,TAU);c.fill();
-   for(const s of[-1,1]){c.fillStyle='#8a6a3a';c.beginPath();c.ellipse(s*11,1+Math.sin(t*10)*2,4,7,s*.4,0,TAU);c.fill();c.fillStyle='#ffffff';c.beginPath();c.arc(s*4,-4,3.6,0,TAU);c.fill();c.fillStyle=col;c.beginPath();c.arc(s*4,-4,2,0,TAU);c.fill()}
-   c.fillStyle='#ffb04a';c.beginPath();c.moveTo(-1.5,-1);c.lineTo(1.5,-1);c.lineTo(0,2);c.fill();break;
+  case'owl':{const bc=id==='owl'?'#8a6a3a':col;c.fillStyle=bc;c.beginPath();c.ellipse(0,0,9,11,0,0,TAU);c.fill();c.fillStyle=id==='owl'?'#e8d4a8':'#ffe0a0';c.beginPath();c.ellipse(0,3,6,7,0,0,TAU);c.fill();
+   for(const s of[-1,1]){c.fillStyle=bc;c.beginPath();c.ellipse(s*11,1+Math.sin(t*10)*2,4,7,s*.4,0,TAU);c.fill();c.fillStyle='#ffffff';c.beginPath();c.arc(s*4,-4,3.6,0,TAU);c.fill();c.fillStyle=id==='owl'?col:'#2a1010';c.beginPath();c.arc(s*4,-4,2,0,TAU);c.fill()}
+   c.fillStyle='#ffb04a';c.beginPath();c.moveTo(-1.5,-1);c.lineTo(1.5,-1);c.lineTo(0,2);c.fill();break}
+  case'bunny':c.fillStyle=col;for(const s of[-1,1]){c.save();c.translate(s*3.5,-10);c.rotate(s*.18+Math.sin(t*5+s)*.08);c.beginPath();c.ellipse(0,-7,2.6,8,0,0,TAU);c.fill();c.fillStyle='rgba(255,150,190,.7)';c.beginPath();c.ellipse(0,-7,1.2,5.5,0,0,TAU);c.fill();c.restore();c.fillStyle=col}
+   c.beginPath();c.ellipse(0,3,9,8,0,0,TAU);c.fill();c.beginPath();c.arc(0,-5,7,0,TAU);c.fill();c.fillStyle='#1a1420';c.fillRect(-3.5,-6,1.8,2.2);c.fillRect(1.7,-6,1.8,2.2);c.fillStyle='#ff8fb0';c.beginPath();c.arc(0,-2.6,1.1,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(-9,6,2.6,0,TAU);c.fill();break;
+  case'slime':{const sq=1+Math.sin(t*6)*.08;c.save();c.scale(1/sq,sq);const g2=c.createLinearGradient(0,-12,0,8);g2.addColorStop(0,'#ffffff');g2.addColorStop(.25,col);g2.addColorStop(1,shade(col));c.fillStyle=g2;c.globalAlpha=.92;
+   c.beginPath();c.moveTo(-11,7);c.quadraticCurveTo(-12,-10,0,-12);c.quadraticCurveTo(12,-10,11,7);c.closePath();c.fill();c.globalAlpha=1;c.fillStyle='#1a1420';c.beginPath();c.arc(-3.5,-2,1.6,0,TAU);c.arc(3.5,-2,1.6,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.ellipse(-5,-7,2.4,1.4,-.5,0,TAU);c.fill();
+   if(id==='jelly_k'){c.fillStyle='#ffd23a';c.beginPath();c.moveTo(-5,-11);c.lineTo(-5,-16);c.lineTo(-2.5,-13);c.lineTo(0,-17);c.lineTo(2.5,-13);c.lineTo(5,-16);c.lineTo(5,-11);c.closePath();c.fill()}c.restore();break}
+  case'bear':c.fillStyle=col;for(const s of[-1,1]){c.beginPath();c.arc(s*6,-11,3.6,0,TAU);c.fill()}c.beginPath();c.ellipse(0,4,9,8,0,0,TAU);c.fill();c.beginPath();c.arc(0,-5,7.5,0,TAU);c.fill();
+   c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(0,-2.5,3.6,2.8,0,0,TAU);c.fill();c.fillStyle='#1a1420';c.fillRect(-3.8,-7,1.8,2);c.fillRect(2,-7,1.8,2);c.beginPath();c.arc(0,-3.4,1.1,0,TAU);c.fill();
+   if(id==='bear_k'||id==='bear_p'){c.fillStyle='#ff4f8a';c.beginPath();c.moveTo(-1,5);c.lineTo(-5,2.5);c.lineTo(-5,7.5);c.closePath();c.moveTo(1,5);c.lineTo(5,2.5);c.lineTo(5,7.5);c.closePath();c.fill()}break;
+  case'star':{c.rotate(Math.sin(t*2)*.25);c.fillStyle=col;c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?5:12;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();
+   c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.arc(-3,-4,2,0,TAU);c.fill();c.fillStyle='#1a1420';c.fillRect(-3,-1,1.6,2);c.fillRect(1.6,-1,1.6,2);break}
+  case'ghost':{c.globalAlpha=.85+Math.sin(t*4)*.1;c.fillStyle=col;c.beginPath();c.moveTo(-9,8);c.lineTo(-9,-3);c.arc(0,-3,9,Math.PI,0);c.lineTo(9,8);for(let i=0;i<4;i++){c.lineTo(9-i*4.5-2.25,8-3+Math.sin(t*8+i)*1.2);c.lineTo(9-(i+1)*4.5,8)}c.closePath();c.fill();
+   c.globalAlpha=1;c.fillStyle='#1a1420';c.beginPath();c.ellipse(-3.2,-3,1.6,2.4,0,0,TAU);c.ellipse(3.2,-3,1.6,2.4,0,0,TAU);c.fill();c.fillStyle='rgba(255,120,160,.5)';c.beginPath();c.arc(-5.5,1,1.6,0,TAU);c.arc(5.5,1,1.6,0,TAU);c.fill();break}
   case'dragon':for(const s of[-1,1]){c.fillStyle=rgba(col,.55);c.beginPath();c.moveTo(-2,-4);c.lineTo(s*16,-14+Math.sin(t*9)*4);c.lineTo(s*12,0);c.closePath();c.fill()}
    c.fillStyle=col;c.beginPath();c.ellipse(0,1,8,8,0,0,TAU);c.fill();c.beginPath();c.ellipse(6,-7,6,5,.2,0,TAU);c.fill();
    c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(-6,5);c.quadraticCurveTo(-14,10,-16,2+Math.sin(t*4)*2);c.stroke();
@@ -2989,20 +3050,38 @@ function updatePet(dt){
  if(d>2){const s=Math.min(d,spd*dt);pt.x+=dx/d*s;pt.y+=dy/d*s;if(Math.abs(dx)>1)pt.f=dx>0?1:-1}
  if(pt.fetch&&d<12){const l=pt.fetch;if(pickup(l)){const i=G.loots.indexOf(l);if(i>=0)G.loots.splice(i,1);burst(pt.x,pt.y,P.c,6,60,.4)}pt.fetch=null}
  pt.cd-=dt;
- if(P.atk&&pt.cd<=0&&!G.zone.safe){const m=nearestMonster(p.x,p.y,280);if(m){const lv=G.acc.pets[ch.pet].lv;pt.cd=ch.pet==='dragon'?1.1:1.4;G.projs.push({x:pt.x,y:pt.y,tgt:m,spd:480,mult:(ch.pet==='dragon'?.5:.3)*(1+.1*(lv-1)),from:'p',kind:ch.pet==='dragon'?'fire':'pulse',sure:true})}else pt.cd=.4}
+ if(P.atk&&pt.cd<=0&&!G.zone.safe){const m=nearestMonster(p.x,p.y,280);if(m){const lv=G.acc.pets[ch.pet].lv,o=petO(ch.pet);pt.cd=1.5-o*.1;G.projs.push({x:pt.x,y:pt.y,tgt:m,spd:480,mult:PET_AM[o]*(1+.1*(lv-1)),from:'p',kind:P.type==='dragon'||ch.pet==='owl_f'?'fire':'pulse',sure:true})}else pt.cd=.4}
 }
 function renderPet(el){
  const a=G.acc,ch=G.ch;if(!a.petFree){a.petFree=true;addStack('pet_capsule',1);log('level','첫 펫 캡슐을 받았습니다. 열어서 첫 펫을 만나 보세요.');Repo.save()}
- const own=Object.keys(a.pets).length,caps=invCount('pet_capsule'),sn=invCount('pet_snack');
- let h=`<div class="hd"><span>수집 <b>${own}</b> / ${Object.keys(PETS).length} · 펫 캡슐 <b>${caps}</b> · 펫 간식 <b>${sn}</b></span><button class="btn p" id="pcap" ${caps?'':'disabled'}>펫 캡슐 열기</button></div>
- <p class="mhint">소환한 펫 하나의 능력치가 적용되고, 가진 펫마다 계정 전체 최대 HP +${PET_OWN_BONUS.maxHp}. 펫은 근처 전리품을 대신 주워 옵니다. 간식으로 Lv.${PET_MAX}까지 키우면 능력치가 ${petMul(PET_MAX).toFixed(1)}배가 됩니다. 캡슐은 게릴라 공연, 필드 보스 1위, 레이드, 제작으로 얻습니다.</p>
- ${G.petRes&&G.time-G.petRes.at<30?`<div class="petres">${esc(G.petRes.t)}</div>`:''}<div class="plist">`;
- for(const [id,P] of Object.entries(PETS)){const o=a.pets[id],on=ch.pet===id,gr=GRADES[P.g];
-  h+=`<div class="prow pet${o?'':' lock'}${on?' on':''}"><canvas data-pc="${id}" width="72" height="72"></canvas><div style="flex:1;min-width:0"><b style="color:${gr.c}">${esc(P.n)}</b> <small style="color:var(--mut)">${gr.n}${o?` · Lv.${o.lv}${on?' · 소환 중':''}`:' · 미보유'}</small><small style="display:block;margin-top:2px">${esc(o?statLine(petStats(id)):statLine(P.b)+' (Lv.1 기준)')}${P.atk?' · 공격':''}</small>${o&&o.lv<PET_MAX?`<div class="prog" style="margin-top:5px"><i style="width:${o.exp/petNeed(o.lv)*100}%"></i></div>`:''}<small style="display:block;color:var(--mut);margin-top:3px">${esc(P.d)}</small></div>
-  ${o?`<div style="display:flex;flex-direction:column;gap:5px"><button class="btn ${on?'':'p'}" data-psum="${id}">${on?'해제':'소환'}</button><button class="btn" data-pfeed="${id}" ${sn&&o.lv<PET_MAX?'':'disabled'}>${o.lv>=PET_MAX?'최대':'간식 ×5'}</button></div>`:''}</div>`}
+ G.fuse=(G.fuse||[]).filter(x=>a.pets[x]);
+ const own=Object.keys(a.pets).filter(k=>PETS[k]).length,caps=invCount('pet_capsule'),sn=invCount('pet_snack'),F=G.fuse;
+ const fg=F.length?PETS[F[0]].g:null,fo=fg?GRADES[fg].o:0,ready=F.length===3;
+ let h=`<div class="hd"><span>수집 <b>${own}</b> / ${Object.keys(PETS).length} · 펫 캡슐 <b>${caps}</b> · 펫 간식 <b>${sn}</b></span><span style="display:flex;gap:6px"><button class="btn p" id="pcap" ${caps?'':'disabled'}>캡슐 열기</button><button class="btn" id="pcap10" ${caps>=10?'':'disabled'}>10개 열기</button></span></div>
+ <p class="mhint">캡슐 확률: ${PG.slice(0,5).map((g,i)=>`<b style="color:${GRADES[g].c}">${GRADES[g].n}</b> ${PET_CAP_W[i]}%`).join(' · ')} · <b style="color:${GRADES.myth.c}">신화</b>는 합성으로만. 같은 펫은 겹쳐서 쌓입니다. 소환한 펫 하나의 능력치가 적용되고, 가진 펫 종류마다 등급에 따라 최대 HP +10~70.</p>
+ <div class="fusebox"><div class="fuseh"><b>펫 합성</b><small>같은 등급 3마리 → 윗등급 1마리. 각 펫 1마리는 남기고 겹친 것만 재료로 씁니다.</small></div>
+ <div class="fuserow">${[0,1,2].map(k=>F[k]?`<button class="fslot on" data-fout="${k}"><canvas data-fc="${F[k]}" width="56" height="56"></canvas><small style="color:${GRADES[PETS[F[k]].g].c}">${esc(PETS[F[k]].n)}</small></button>`:`<div class="fslot"><span>+</span><small>빈 칸</small></div>`).join('')}
+ <div class="fusego"><div class="fuserate">${fg?(fo>=5?'신화는 더 합성할 수 없습니다':`${GRADES[fg].n} → <b style="color:${GRADES[PG[fo+1]].c}">${GRADES[PG[fo+1]].n}</b> 성공률 <b>${Math.round(PET_FUSE[fo]*100)}%</b>`):'성공률 '+PG.slice(0,5).map((g,i)=>`${GRADES[g].n} ${Math.round(PET_FUSE[i]*100)}%`).join(' · ')}</div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="pfauto">자동 채우기</button><button class="btn" id="pfclr" ${F.length?'':'disabled'}>비우기</button><button class="btn p" id="pfgo" ${ready?'':'disabled'}>합성</button></div><small style="color:var(--mut)">실패하면 재료 1마리가 돌아오고 펫 간식을 받습니다.</small></div></div></div>
+ ${G.petRes&&G.time-G.petRes.at<30?`<div class="petres">${G.petRes.t}</div>`:''}<div class="plist">`;
+ for(const g of PG){const ids=petsOfGrade(g),gr=GRADES[g],have=ids.filter(x=>a.pets[x]).length;
+  h+=`<div class="pgh" style="color:${gr.c}">${gr.n} <small>${have}/${ids.length}${g==='myth'?' · 합성 전용':''}</small></div>`;
+  for(const id of ids){const P=PETS[id],o=a.pets[id],on=ch.pet===id,n=petN(id),sp=petSpare(id),canIn=o&&sp>0&&F.length<3&&(!fg||fg===g)&&gr.o<5;
+   h+=`<div class="prow pet${o?'':' lock'}${on?' on':''}"><canvas data-pc="${id}" width="72" height="72"></canvas><div style="flex:1;min-width:0"><b style="color:${gr.c}">${esc(P.n)}</b>${o?` <span class="pcnt">×${n}</span>`:''} <small style="color:var(--mut)">${gr.n}${o?` · Lv.${o.lv}${on?' · 소환 중':''}`:' · 미보유'}</small><small style="display:block;margin-top:2px">${esc(o?statLine(petStats(id)):statLine(P.b)+' (Lv.1 기준)')}${P.atk?' · 공격':''}</small>${o&&o.lv<PET_MAX?`<div class="prog" style="margin-top:5px"><i style="width:${o.exp/petNeed(o.lv)*100}%"></i></div>`:''}<small style="display:block;color:var(--mut);margin-top:3px">${esc(P.d)}</small></div>
+   ${o?`<div style="display:flex;flex-direction:column;gap:5px"><button class="btn ${on?'':'p'}" data-psum="${id}">${on?'해제':'소환'}</button><button class="btn" data-pfeed="${id}" ${sn&&o.lv<PET_MAX?'':'disabled'}>${o.lv>=PET_MAX?'최대':'간식 ×5'}</button>${gr.o<5?`<button class="btn" data-pin="${id}" ${canIn?'':'disabled'}>합성 +</button>`:''}</div>`:''}</div>`}}
  el.innerHTML=h+'</div>';
- el.querySelectorAll('[data-pc]').forEach(cv=>{const c=cv.getContext('2d');c.clearRect(0,0,72,72);c.save();c.translate(36,40);c.scale(1.7,1.7);if(!a.pets[cv.dataset.pc])c.globalAlpha=.35;drawPet(c,cv.dataset.pc,G.time,1);c.restore()});
- $('#pcap').onclick=()=>{const r=openCapsule();if(r){G.petRes={t:r.dup?`${PETS[r.id].n} (중복) → 펫 간식 ×5`:`새 펫 '${PETS[r.id].n}'을(를) 얻었습니다!`,at:G.time};Snd.sfx(r.dup?'pick':'rare',0)}Repo.save();refreshModal()};
+ const dp=(cv,sc)=>{const c=cv.getContext('2d'),W=cv.width;c.clearRect(0,0,W,W);c.save();c.translate(W/2,W*.56);c.scale(sc,sc);if(!a.pets[cv.dataset.pc||cv.dataset.fc])c.globalAlpha=.3;drawPet(c,cv.dataset.pc||cv.dataset.fc,G.time,1);c.restore()};
+ el.querySelectorAll('[data-pc]').forEach(cv=>dp(cv,1.6));el.querySelectorAll('[data-fc]').forEach(cv=>dp(cv,1.2));
+ const res=(t,snd)=>{G.petRes={t,at:G.time};Snd.sfx(snd,0);Repo.save();refreshModal()};
+ const gtxt=id=>`<b style="color:${GRADES[PETS[id].g].c}">${esc(PETS[id].n)}</b>`;
+ $('#pcap').onclick=()=>{const r=openCapsule();if(r)res(r.dup?`${gtxt(r.id)} 겹침 → ×${petN(r.id)}`:`새 펫 ${gtxt(r.id)}을(를) 얻었습니다!`,petO(r.id)>=2||!r.dup?'rare':'pick')};
+ $('#pcap10').onclick=()=>{const got=[];for(let k=0;k<10;k++){const r=openCapsule();if(!r)break;got.push(r)}if(!got.length)return;got.sort((x,y)=>petO(y.id)-petO(x.id));
+  res(`캡슐 ${got.length}개: `+got.map(r=>gtxt(r.id)+(r.dup?'':' <small>NEW</small>')).join(', '),got.some(r=>petO(r.id)>=2)?'rare':'pick')};
+ $('#pfauto').onclick=()=>{if(!autoFuseFill())toast('합성','같은 등급의 겹친 펫이 3마리 이상 있어야 합니다');refreshModal()};
+ $('#pfclr').onclick=()=>{G.fuse=[];refreshModal()};
+ $('#pfgo').onclick=()=>{const r=doFuse();if(!r)return;if(r.ok){res(`합성 성공! ${gtxt(r.id)}${r.isNew?' <small>NEW</small>':` ×${petN(r.id)}`}`,'rare');if(petO(r.id)>=4)toast('펫 합성 대성공',PETS[r.id].n)}else res(`합성 실패… ${gtxt(r.id)} 1마리가 돌아오고 펫 간식 ×${r.sn}`,'pick')};
+ el.querySelectorAll('[data-fout]').forEach(b=>b.onclick=()=>{G.fuse.splice(+b.dataset.fout,1);refreshModal()});
+ el.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{const id=b.dataset.pin;if(petSpare(id)>0&&G.fuse.length<3&&(!G.fuse.length||PETS[G.fuse[0]].g===PETS[id].g))G.fuse.push(id);refreshModal()});
  el.querySelectorAll('[data-psum]').forEach(b=>b.onclick=()=>{const id=b.dataset.psum;ch.pet=ch.pet===id?null:id;G.pet=null;refreshBonus();Repo.save();refreshModal()});
  el.querySelectorAll('[data-pfeed]').forEach(b=>b.onclick=()=>{const id=b.dataset.pfeed,n=feedPet(id,5);if(n)log('sys',`${PETS[id].n}에게 간식 ${n}개를 먹였습니다.`);Repo.save();refreshModal()});
 }
@@ -3495,6 +3574,7 @@ function renderSettings(el){
  <label>MP 앰플 사용 기준 <input type="range" id="s_mp" min="0" max="80" step="5" value="${s.mpPct}"><b id="v_mp">${s.mpPct}%</b></label>
  <label>자동 사냥 중 스킬 사용 <input type="checkbox" id="s_as" ${s.autoSkill?'checked':''}></label>
  <label>스킬용 MP 예비량 <input type="range" id="s_res" min="0" max="60" step="5" value="${s.mpReserve}"><b id="v_res">${s.mpReserve}%</b></label>
+ <label>자동 사냥 중 보스 찾아가기 (끄면 보스는 나를 공격할 때만 상대) <input type="checkbox" id="s_ab" ${s.autoBoss?'checked':''}></label>
  <label>앰플 소진 시 귀환 텔레포트 칩 자동 사용 <input type="checkbox" id="s_ar" ${s.autoReturn?'checked':''}></label>
  <label>새 기능 안내 카드 <input type="checkbox" id="s_tip" ${s.tips!==false?'checked':''}></label>
  <label>그래픽 품질 <select id="s_gfx" style="background:#14111c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 10px;font-size:14px">${[['auto','자동'],['low','낮음 (저사양 휴대폰)'],['mid','중간'],['high','높음']].map(([k,n])=>`<option value="${k}" ${(s.gfx||'auto')===k?'selected':''}>${n}</option>`).join('')}</select><b style="font-size:12px;color:var(--mut)">${(s.gfx||'auto')==='auto'?'현재 '+Q.n:''}</b></label>
@@ -3515,7 +3595,7 @@ function renderSettings(el){
  <label>계정 키 <input id="s_tok" value="${esc(G.acc.token)}" style="flex:1;max-width:300px;background:#14111c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:7px 10px;font-size:14px"></label><div class="hd"><span style="font-size:12px;color:var(--mut)">다른 기기의 키를 붙여 넣고 저장하면, 그 계정의 서버 데이터를 불러올 수 있습니다.</span><button class="btn" id="s_tokb">키 저장 후 재연결</button></div></div>`;
  const bind=(id,key,fn)=>{$(id).oninput=$(id).onchange=e=>{s[key]=fn(e.target);const v=$('#v_'+id.slice(3));if(v)v.textContent=s[key]+'%';Repo.save()}};
  bind('#s_snd','sound',t=>t.checked);bind('#s_bgm','bgmVol',t=>+t.value);bind('#s_sfx','sfxVol',t=>+t.value);['#s_snd','#s_bgm','#s_sfx'].forEach(id=>$(id).addEventListener('input',()=>{Snd.init();Snd.apply();$('#sndb').classList.toggle('off',s.sound===false)}));
- bind('#s_ap','autoPotion',t=>t.checked);bind('#s_hp','hpPct',t=>+t.value);bind('#s_mp','mpPct',t=>+t.value);bind('#s_as','autoSkill',t=>t.checked);bind('#s_res','mpReserve',t=>+t.value);bind('#s_ar','autoReturn',t=>t.checked);bind('#s_tip','tips',t=>t.checked);bind('#s_gfx','gfx',t=>t.value);bind('#s_fps','showFps',t=>t.checked);bind('#s_photo','photoChar',t=>t.checked);$('#s_gfx').addEventListener('change',()=>{gfxApply();refreshModal()});bindInstall();bindAccount();
+ bind('#s_ap','autoPotion',t=>t.checked);bind('#s_hp','hpPct',t=>+t.value);bind('#s_mp','mpPct',t=>+t.value);bind('#s_as','autoSkill',t=>t.checked);bind('#s_res','mpReserve',t=>+t.value);bind('#s_ar','autoReturn',t=>t.checked);bind('#s_tip','tips',t=>t.checked);bind('#s_gfx','gfx',t=>t.value);bind('#s_fps','showFps',t=>t.checked);bind('#s_photo','photoChar',t=>t.checked);bind('#s_ab','autoBoss',t=>t.checked);$('#s_gfx').addEventListener('change',()=>{gfxApply();refreshModal()});bindInstall();bindAccount();
  $('#s_conn').onclick=()=>{s.serverUrl=$('#s_url').value.trim();Repo.save();Net.connect();log('sys','네트워크를 다시 연결했습니다: '+Net.status());setTimeout(()=>{if(G.modal==='set')refreshModal()},600)};
  const up=$('#s_up');if(up)up.onclick=()=>{persist();Net.sendServer('save',{data:Repo.data});log('sys','서버에 저장하는 중…')};
  const dn=$('#s_down');if(dn)dn.onclick=()=>{Net.sendServer('load',{});log('sys','서버 데이터를 불러오는 중…')};
@@ -3647,7 +3727,7 @@ function startGame(cls,name){
  persist();updateHud();
 }
 
-window.__T={ZONE_ART,drawHeroine,lookFor,gfxApply,enterTower,enterRush,arenaFight,arenaRefresh,botCards,myCard,NetW,Net,addMail,addFriend,rollEngrave,TUTS,ZONES,monStats,BAL,update,openModal,closeModal,buildZone,teleport,spawnBoss,doCraft,CRAFT,openCapsule,feedPet,addStack,addEquip,invCount,calcStats,buildQuickbar,refreshBonus,skillsOf,makeMonster,decompItem,gainExp,JOBS,PETS,ITEMS,MONSTERS,persist,updateHud};
+window.__T={PETS,drawPet,openCapsule,doFuse,autoFuseFill,ZONE_ART,drawHeroine,lookFor,gfxApply,enterTower,enterRush,arenaFight,arenaRefresh,botCards,myCard,NetW,Net,addMail,addFriend,rollEngrave,TUTS,ZONES,monStats,BAL,update,openModal,closeModal,buildZone,teleport,spawnBoss,doCraft,CRAFT,openCapsule,feedPet,addStack,addEquip,invCount,calcStats,buildQuickbar,refreshBonus,skillsOf,makeMonster,decompItem,gainExp,JOBS,PETS,ITEMS,MONSTERS,persist,updateHud};
 /* =====================================================================
    17. MAIN LOOP
    ===================================================================== */
