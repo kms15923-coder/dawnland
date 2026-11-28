@@ -532,7 +532,7 @@ const server = http.createServer((req, res) => {
     });
   }
   const STATIC = { '/manifest.webmanifest': 'application/manifest+json', '/sw.js': 'application/javascript; charset=utf-8', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png', '/icon-180.png': 'image/png' };
-  if (/^\/(bg|pt)\/[a-z0-9_-]{1,24}\.webp$/.test(url.pathname)) STATIC[url.pathname] = 'image/webp';
+  if (/^\/(bg|pt|mon)\/[a-z0-9_-]{1,24}\.webp$/.test(url.pathname)) STATIC[url.pathname] = 'image/webp';
   if (STATIC[url.pathname]) {
     fs.readFile(path.join(PUBLIC_DIR, url.pathname.slice(1)), (err, buf) => {
       if (err) { res.writeHead(404); return res.end('not found'); }

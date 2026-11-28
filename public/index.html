@@ -748,6 +748,8 @@ const MONSTERS={
   drops:[['y_armor',.12],['y_helm',.12],['y_cloak',.12],['y_ring',.12],['l_sword',.1],['l_staff',.1],['l_bow',.1],['l_neck',.08]],desc:'대상의 주인을 돈으로 정해 온 시상식의 흑막. 체력이 줄면 경호원과 기자단을 불러내고 플래시 폭풍을 일으킨다.'},
 };
 for(const k in MONSTERS)MONSTERS[k].id=k;
+const MON_META={"bandit":[131,300,38.6,1],"raider":[152,300,81.1,0],"bandit_archer":[144,300,58.5,-1],"boss_redhand":[239,400,94.3,0],"tomb_robber":[160,300,73.2,1],"merc_spear":[98,300,31.0,0],"merc_xbow":[158,300,80.2,0],"boss_bark":[169,400,124.7,0],"cultist":[136,300,34.2,0],"dark_priest":[146,300,108.1,-1],"executioner":[172,300,99.3,0],"boss_morgan":[218,400,112.8,0],"fallen_knight":[172,300,109.8,0],"cursed_guard":[113,300,96.6,0],"warlock":[136,300,47.6,1],"boss_balthazar":[174,400,70.0,0],"rift_stalker":[143,300,55.3,0],"rift_sniper":[142,300,59.3,0],"rift_juggernaut":[159,300,52.0,0],"raid_nox":[192,400,56.2,0],"gala_crasher":[125,300,55.4,0],"gala_paparazzi":[150,300,71.3,-1],"gala_exec":[125,300,27.6,0],"raid_chair":[250,400,153.7,0]};
+const MPH={};for(const k in MON_META){const o=MPH[k]={ok:false,img:new Image(),m:MON_META[k]};o.img.decoding='async';o.img.onload=()=>{o.ok=true};o.img.src=`mon/${k}.webp`;if(MONSTERS[k])MONSTERS[k].look.ph=k}
 
 /* =====================================================================
    4. DATA — zones   (zones.js)
@@ -1371,7 +1373,22 @@ function drawHeroine(c,cls,t,o){
  c.restore();
 }
 function shade(hex){if(!hex||hex[0]!=='#')return hex;const n=parseInt(hex.slice(1),16),k=.78;return`rgb(${(n>>16&255)*k|0},${(n>>8&255)*k|0},${(n&255)*k|0})`}
+function drawPhotoMon(c,look,t,o){
+ const P=MPH[look.ph];if(!P||!P.ok)return false;
+ const[w,h,ax,nat]=P.m,sd=o.seed||0,vs=1+((sd*7.3)%1-.5)*.08,s=(o.scale||1)*(look.scale||1)*vs,f=o.facing||1,mv=!!o.moving,ph=t*8.5+sd;
+ const H=(look.ph.startsWith('boss_')||look.ph.startsWith('raid_'))?82:80,k=H/h,a=o.atk||0;
+ c.save();c.scale(s,s);
+ c.fillStyle='rgba(0,0,0,.36)';c.beginPath();c.ellipse(0,0,w*k*.42,4.5,0,0,TAU);c.fill();
+ if(o.boss){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(0,-4,2,0,-4,34);g.addColorStop(0,'rgba(255,40,40,.32)');g.addColorStop(1,'rgba(255,40,40,0)');c.fillStyle=g;c.beginPath();c.ellipse(0,-2,34,12,0,0,TAU);c.fill();c.restore()}
+ if(o.hurt>0)c.translate(Math.sin(t*90)*1.5,0);
+ const bob=mv?Math.abs(Math.sin(ph))*1.6:Math.sin(t*2+sd)*.35;c.translate(f*a*6,-bob);
+ c.rotate((mv?Math.sin(ph)*.03:0)+(look.drunk?Math.sin(t*1.7+sd)*.06:0)+f*a*.09);
+ c.scale(nat?f*nat:1,1+Math.sin(t*2+sd)*.006);
+ const dw=w*k,dh=H,dx=-ax*k,dy=-dh;c.drawImage(P.img,dx,dy,dw,dh);
+ if(o.hurt>0){c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(.6,o.hurt*2.2);c.drawImage(P.img,dx,dy,dw,dh);c.globalCompositeOperation='source-over';c.globalAlpha=1}
+ c.restore();return true}
 function drawHuman(c,look,t,o){
+ if(look.ph&&!o.noPhoto&&photoOn()&&drawPhotoMon(c,look,t,o))return;
  const s=(o.scale||1)*(look.scale||1),f=o.facing||1,mv=!!o.moving,ph=t*8.5+(o.seed||0);
  c.save();c.scale(s,s);
  c.fillStyle='rgba(0,0,0,.34)';c.beginPath();c.ellipse(0,0,12,4,0,0,TAU);c.fill();
@@ -3578,7 +3595,7 @@ function renderSettings(el){
  <label>앰플 소진 시 귀환 텔레포트 칩 자동 사용 <input type="checkbox" id="s_ar" ${s.autoReturn?'checked':''}></label>
  <label>새 기능 안내 카드 <input type="checkbox" id="s_tip" ${s.tips!==false?'checked':''}></label>
  <label>그래픽 품질 <select id="s_gfx" style="background:#14111c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 10px;font-size:14px">${[['auto','자동'],['low','낮음 (저사양 휴대폰)'],['mid','중간'],['high','높음']].map(([k,n])=>`<option value="${k}" ${(s.gfx||'auto')===k?'selected':''}>${n}</option>`).join('')}</select><b style="font-size:12px;color:var(--mut)">${(s.gfx||'auto')==='auto'?'현재 '+Q.n:''}</b></label>
- <label>실사 캐릭터 (끄면 의상 색이 보이는 그림 캐릭터) <input type="checkbox" id="s_photo" ${s.photoChar!==false?'checked':''}></label>
+ <label>실사 캐릭터·몬스터 (끄면 의상 색이 보이는 그림 모드) <input type="checkbox" id="s_photo" ${s.photoChar!==false?'checked':''}></label>
  <label>FPS 표시 <input type="checkbox" id="s_fps" ${s.showFps?'checked':''}></label>
  ${installHtml()}
  <div class="hd" style="margin-top:8px"><button class="btn" id="s_sel">캐릭터 선택 화면</button><button class="btn" id="s_reset">${G.resetArm?'정말 초기화 (한 번 더)':'모든 데이터 초기화'}</button></div>
