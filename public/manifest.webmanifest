@@ -1,0 +1,19 @@
+{
+  "name": "DAWNLAND · 여명의 대륙 · 아이돌 키우기",
+  "short_name": "DAWNLAND",
+  "description": "캐시샵 없는 아이돌 키우기 MMORPG. 악플 반달, 갑질 매니저, 취객, 진상을 물리치고 데뷔부터 대상까지.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#07060c",
+  "theme_color": "#14101e",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
