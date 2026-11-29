@@ -748,7 +748,7 @@ const MONSTERS={
   drops:[['y_armor',.12],['y_helm',.12],['y_cloak',.12],['y_ring',.12],['l_sword',.1],['l_staff',.1],['l_bow',.1],['l_neck',.08]],desc:'대상의 주인을 돈으로 정해 온 시상식의 흑막. 체력이 줄면 경호원과 기자단을 불러내고 플래시 폭풍을 일으킨다.'},
 };
 for(const k in MONSTERS)MONSTERS[k].id=k;
-const MON_META={"bandit":[131,300,38.6,1],"raider":[152,300,81.1,0],"bandit_archer":[144,300,58.5,-1],"boss_redhand":[239,400,94.3,0],"tomb_robber":[160,300,73.2,1],"merc_spear":[98,300,31.0,0],"merc_xbow":[158,300,80.2,0],"boss_bark":[169,400,124.7,0],"cultist":[136,300,34.2,0],"dark_priest":[146,300,108.1,-1],"executioner":[172,300,99.3,0],"boss_morgan":[218,400,112.8,0],"fallen_knight":[172,300,109.8,0],"cursed_guard":[113,300,96.6,0],"warlock":[136,300,47.6,1],"boss_balthazar":[174,400,70.0,0],"rift_stalker":[143,300,55.3,0],"rift_sniper":[142,300,59.3,0],"rift_juggernaut":[159,300,52.0,0],"raid_nox":[192,400,56.2,0],"gala_crasher":[125,300,55.4,0],"gala_paparazzi":[150,300,71.3,-1],"gala_exec":[125,300,27.6,0],"raid_chair":[250,400,153.7,0]};
+const MON_META={"bandit":[131,300,38.6,1],"raider":[152,300,81.1,0],"bandit_archer":[144,300,58.5,-1],"boss_redhand":[239,400,94.3,0],"tomb_robber":[160,300,73.2,1],"merc_spear":[98,300,31.0,0],"merc_xbow":[158,300,80.2,0],"boss_bark":[169,400,124.7,0],"cultist":[136,300,34.2,0],"dark_priest":[146,300,108.1,-1],"executioner":[172,300,99.3,0],"boss_morgan":[218,400,112.8,0],"fallen_knight":[172,300,109.8,0],"cursed_guard":[113,300,96.6,0],"warlock":[136,300,47.6,1],"boss_balthazar":[174,400,70.0,0],"rift_stalker":[143,300,55.3,0],"rift_sniper":[142,300,59.3,0],"rift_juggernaut":[159,300,52.0,0],"raid_nox":[192,400,56.2,0],"gala_crasher":[125,300,55.4,0],"gala_paparazzi":[150,300,71.3,-1],"gala_exec":[125,300,27.6,0],"raid_chair":[250,400,153.7,0],"npc_harin":[106,300,33.9,0],"npc_serin":[119,300,67.4,0],"npc_mir":[108,300,51.2,0]};
 const MPH={};for(const k in MON_META){const o=MPH[k]={ok:false,img:new Image(),m:MON_META[k]};o.img.decoding='async';o.img.onload=()=>{o.ok=true};o.img.src=`mon/${k}.webp`;if(MONSTERS[k])MONSTERS[k].look.ph=k}
 
 /* =====================================================================
@@ -1006,9 +1006,9 @@ function buildZone(id,entry){
  G.target=null;G.moveTo=null;G.pendingNpc=null;
  if(z.id===0){
   {const a=ZONE_ART[0];G.portals.push({x:a&&a.exit?W*a.exit[0]:W-90,y:a&&a.exit?H*a.exit[1]:H/2,to:1,label:'홍대 버스킹 거리'})}
-  G.npcs.push({name:'미르',role:'굿즈 실장',x:W/2-230,y:H/2-70,act:'shop',look:{skin:'#f0c8a0',cloth:'#4a5260',cloth2:'#262b33',head:'cap',hc:'#2a2f38',hair:'#8a4a2a',wep:'none',apron:'#c9a24a',friendly:true}});
-  G.npcs.push({name:'세린',role:'스케줄 디렉터',x:W/2+200,y:H/2-90,act:'map',look:{skin:'#f6d6c0',cloth:'#e8ecf2',cloth2:'#2a3040',head:'none',hair:'#d8d0ff',wep:'none',cape:'#3a6fb0',friendly:true}});
-  G.npcs.push({name:'하린',role:'보컬 트레이너',x:W/2-40,y:H/2+150,act:'help',look:{skin:'#eec4a4',cloth:'#1f2a3e',cloth2:'#1a1c24',head:'tachelm',armor:'#5a6478',wep:'baton',friendly:true}});
+  G.npcs.push({name:'미르',role:'굿즈 실장',x:W/2-230,y:H/2-70,act:'shop',look:{ph:'npc_mir',skin:'#f0c8a0',cloth:'#4a5260',cloth2:'#262b33',head:'cap',hc:'#2a2f38',hair:'#8a4a2a',wep:'none',apron:'#c9a24a',friendly:true}});
+  G.npcs.push({name:'세린',role:'스케줄 디렉터',x:W/2+200,y:H/2-90,act:'map',look:{ph:'npc_serin',skin:'#f6d6c0',cloth:'#e8ecf2',cloth2:'#2a3040',head:'none',hair:'#d8d0ff',wep:'none',cape:'#3a6fb0',friendly:true}});
+  G.npcs.push({name:'하린',role:'보컬 트레이너',x:W/2-40,y:H/2+150,act:'help',look:{ph:'npc_harin',skin:'#eec4a4',cloth:'#1f2a3e',cloth2:'#1a1c24',head:'tachelm',armor:'#5a6478',wep:'baton',friendly:true}});
  } else if(z.dungeon){z.lair={x:W*.7,y:H/2}}
  else {
   const A=artFor(z),EN={x:A&&A.entry?W*A.entry[0]:110,y:A&&A.entry?H*A.entry[1]:H/2},B=z.bnd;z.entry=EN;
@@ -1995,9 +1995,9 @@ function renderCostume(el){
  c.save();c.translate(150,340);drawHeroine(c,cls,G.time,{scale:4.2,facing:1,look:lookFor(cls,prev==='__none'?null:prev),noDrone:true,noPhoto:true});c.restore();
 }
 /* ---------- 메인 스토리 ---------- */
-const NPC_LOOK={harin:{skin:'#eec4a4',cloth:'#1f2a3e',cloth2:'#1a1c24',head:'tachelm',armor:'#5a6478',wep:'none',friendly:true},
- serin:{skin:'#f6d6c0',cloth:'#e8ecf2',cloth2:'#2a3040',head:'none',hair:'#d8d0ff',wep:'none',friendly:true},
- mir:{skin:'#f0c8a0',cloth:'#4a5260',cloth2:'#262b33',head:'cap',hc:'#2a2f38',hair:'#8a4a2a',wep:'none',apron:'#c9a24a',friendly:true}};
+const NPC_LOOK={harin:{ph:'npc_harin',skin:'#eec4a4',cloth:'#1f2a3e',cloth2:'#1a1c24',head:'tachelm',armor:'#5a6478',wep:'none',friendly:true},
+ serin:{ph:'npc_serin',skin:'#f6d6c0',cloth:'#e8ecf2',cloth2:'#2a3040',head:'none',hair:'#d8d0ff',wep:'none',friendly:true},
+ mir:{ph:'npc_mir',skin:'#f0c8a0',cloth:'#4a5260',cloth2:'#262b33',head:'cap',hc:'#2a2f38',hair:'#8a4a2a',wep:'none',apron:'#c9a24a',friendly:true}};
 const SPEAKER={harin:'보컬 트레이너 하린',serin:'스케줄 디렉터 세린',radio:'세린 (인이어)',mir:'굿즈 실장 미르',balt:'진상 VIP 발타자르',nox:'안티 총수 녹스',chair:'시상식 흑막 회장'};
 const STORY=[
  {t:'1장 · 데뷔 전야',trig:{type:'start'},rw:{potion_red:30},lines:[
@@ -2061,10 +2061,12 @@ function storyCheck(ev,arg){const ch=G.ch;if(!ch||G.dlg||G.state!=='play')return
  const ok=tr.type==='start'||(tr.type==='lv'&&ch.lv>=tr.n)||(tr.type==='zone'&&!G.zone.dungeon&&G.zone.id>=tr.n)||(tr.type==='kill'&&ev==='kill'&&arg===tr.id);
  if(ok)playStory(idx,false)}
 function playStory(idx,replay){const S=STORY[idx];G.dlg={idx,i:0,chars:0,replay,lines:S.lines};$('#dlgt').textContent=S.t;$('#dlg').classList.remove('hidden');G.auto=false;drawDlg()}
+const DFACE={};for(const k of['harin','serin','mir','balt','nox','chair']){const o=DFACE[k]={ok:false,img:new Image()};o.img.onload=()=>{o.ok=true;if(G.dlg)drawDlg()};o.img.src=`pt/face_${k}.webp`}
 function dlgText(){const D=G.dlg;return D.lines[D.i][1].replace(/\{name\}/g,G.ch.name)}
 function drawDlg(){const D=G.dlg,sp=D.lines[D.i][0];$('#dlgn').textContent=sp==='me'?G.ch.name:SPEAKER[sp];$('#dlgn').style.color=sp==='me'?'#ffd3e6':sp==='balt'?'#ff7a7a':sp==='nox'?'#7fe8ff':sp==='chair'?'#ffd27a':'#e9d3a8';D.chars=0;
  const c=$('#dlgpic').getContext('2d');c.clearRect(0,0,220,220);c.save();
  if(sp==='me'){const F=ptImg(G.ch.cls,'face');if(F)c.drawImage(F,0,0,220,220);else{c.translate(110,0);c.scale(3.4,3.4);c.translate(0,82);drawHeroine(c,G.ch.cls,G.time,{facing:1,look:lookFor(G.ch.cls,G.ch.costume),noDrone:true})}}
+ else if(photoOn()&&DFACE[sp==='radio'?'serin':sp]&&DFACE[sp==='radio'?'serin':sp].ok)c.drawImage(DFACE[sp==='radio'?'serin':sp].img,0,0,220,220);
  else if(sp==='balt'||sp==='nox'||sp==='chair'){const bm=sp==='nox'?MONSTERS.raid_nox:sp==='chair'?MONSTERS.raid_chair:MONSTERS.boss_balthazar;c.translate(110,0);c.scale(2.2,2.2);c.translate(0,90);drawHuman(c,bm.look,G.time,{facing:1,scale:1/bm.look.scale*1.6})}
  else{const lk=NPC_LOOK[sp==='radio'?'serin':sp];c.translate(110,0);c.scale(3.2,3.2);c.translate(0,84);drawHuman(c,lk,G.time,{facing:1})}
  c.restore();if(sp==='radio'){c.fillStyle='rgba(95,216,255,.18)';for(let y=0;y<220;y+=4)c.fillRect(0,y,220,1)}}
@@ -3744,7 +3746,7 @@ function startGame(cls,name){
  persist();updateHud();
 }
 
-window.__T={PETS,drawPet,openCapsule,doFuse,autoFuseFill,ZONE_ART,drawHeroine,lookFor,gfxApply,enterTower,enterRush,arenaFight,arenaRefresh,botCards,myCard,NetW,Net,addMail,addFriend,rollEngrave,TUTS,ZONES,monStats,BAL,update,openModal,closeModal,buildZone,teleport,spawnBoss,doCraft,CRAFT,openCapsule,feedPet,addStack,addEquip,invCount,calcStats,buildQuickbar,refreshBonus,skillsOf,makeMonster,decompItem,gainExp,JOBS,PETS,ITEMS,MONSTERS,persist,updateHud};
+window.__T={drawDlg,PETS,drawPet,openCapsule,doFuse,autoFuseFill,ZONE_ART,drawHeroine,lookFor,gfxApply,enterTower,enterRush,arenaFight,arenaRefresh,botCards,myCard,NetW,Net,addMail,addFriend,rollEngrave,TUTS,ZONES,monStats,BAL,update,openModal,closeModal,buildZone,teleport,spawnBoss,doCraft,CRAFT,openCapsule,feedPet,addStack,addEquip,invCount,calcStats,buildQuickbar,refreshBonus,skillsOf,makeMonster,decompItem,gainExp,JOBS,PETS,ITEMS,MONSTERS,persist,updateHud};
 /* =====================================================================
    17. MAIN LOOP
    ===================================================================== */
